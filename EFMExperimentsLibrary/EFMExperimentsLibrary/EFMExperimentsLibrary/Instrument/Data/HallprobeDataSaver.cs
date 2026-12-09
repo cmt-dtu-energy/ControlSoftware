@@ -38,35 +38,36 @@ namespace EFMExperimentsLibrary
 
         public void writeRaw(double[,] dat)
         {
-            string output = currentPoint.ToString();
+            //StringBuilder: appending to a string copies it every time, which gets very slow for large batches
+            StringBuilder output = new StringBuilder(currentPoint.ToString());
 
             for (int j = 0; j < dat.GetLength(1); j++)
             {
                 for (int i = 0; i < dat.GetLength(0); i++)
                 {
-                    output += String.Format(cinfo, "    {0,15}", dat[i,j]);
+                    output.AppendFormat(cinfo, "    {0,15}", dat[i,j]);
                 }
 
-                output += Environment.NewLine;
+                output.Append(Environment.NewLine);
             }
             //if (Directory.Exists(filenameData))
-            File.AppendAllText(filenameData, output);
+            File.AppendAllText(filenameData, output.ToString());
         }
 
         public void writeProcessed(double[] mean, double[] stdev)
         {
-            string output = currentPoint.ToString();
+            StringBuilder output = new StringBuilder(currentPoint.ToString());
 
-            
+
             for (int i = 0; i < mean.Length; i++)
             {
-                output += String.Format(cinfo, "    {0,15}  {1,15}", mean[i], stdev[i] );
+                output.AppendFormat(cinfo, "    {0,15}  {1,15}", mean[i], stdev[i] );
             }
 
-                output += Environment.NewLine;
-            
+            output.Append(Environment.NewLine);
+
             //if (Directory.Exists(filenameData))
-            File.AppendAllText(filenameData, output);
+            File.AppendAllText(filenameData, output.ToString());
         }
 
     }

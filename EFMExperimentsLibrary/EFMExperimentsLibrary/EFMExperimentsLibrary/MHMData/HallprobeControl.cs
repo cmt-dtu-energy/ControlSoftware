@@ -33,38 +33,29 @@ namespace EFMExperimentsLibrary
 
             nudMaxPlotPts.Leave += NudMaxPlotPts_Leave;
             nudMaxPlotPts.KeyUp += NudMaxPlotPts_KeyUp;
-            initPlotValsArray();
+            applyMaxPlotPoints();
         }
 
         private void NudMaxPlotPts_KeyUp(object sender, KeyEventArgs e)
         {
             if ( e.KeyCode == Keys.Enter)
             {
-                initPlotValsArray();
+                applyMaxPlotPoints();
             }
         }
 
         private void NudMaxPlotPts_Leave(object sender, EventArgs e)
         {
-            initPlotValsArray();
+            applyMaxPlotPoints();
         }
 
-        private void initPlotValsArray()
+        /**
+         * Limits the plot to the newest "Max plot pts" points per series, so redrawing does not slow down during long scans
+         * */
+        private void applyMaxPlotPoints()
         {
-            int newLength = (int)nudMaxPlotPts.Value;
-            if (plotValues == null)
-            {
-                plotValues = new double[newLength, 4];
-                plotValIndex = 0;
-            }
-            else
-            {
-                if (plotValues.Length != newLength)
-                {
-                    plotValues = new double[newLength, 4];
-                    plotValIndex = 0;
-                }
-            }
+            if (graphXYPlot1 != null)
+                graphXYPlot1.MaxPoints = (int)nudMaxPlotPts.Value;
         }
 
 
@@ -80,6 +71,9 @@ namespace EFMExperimentsLibrary
         }
         private void updateMHMFolder()
         {
+            //Leave fires on every focus change: only restart the reader if the folder was actually changed
+            if (hallprobe != null && txtMHMFileFolder.Text == mhmFolder)
+                return;
             setDatafile(txtMHMFileFolder.Text);
         }
         private bool pauseDataSave = false;
@@ -129,11 +123,24 @@ namespace EFMExperimentsLibrary
             datasaverProcessed = new HallprobeDataSaver(e.outputDirectory + e.filename + "_processed_", headerProc, DateTime.Now);
         }
 
+        //folder the current reader was started for
+        private string mhmFolder;
+
         public void setDatafile( string file )
         {
+            //stop the previous reader, otherwise its polling thread keeps running and keeps delivering data
+            if (hallprobe != null)
+            {
+                hallprobe.SaveData -= Hallprobe_SaveData;
+                hallprobe.closeInstrument();
+            }
+
+            mhmFolder = file;
             hallprobe = new HallProbeInstrument(file);
-            hallprobe.initializeInstrument();
             hallprobe.SaveData += Hallprobe_SaveData;
+            if (pauseDataSave)
+                hallprobe.settings.setStoreData(false);
+            hallprobe.initializeInstrument();
 
             DataSourceNamesEventsArgs args = new DataSourceNamesEventsArgs();
             args.sourceDataNames = new string[4];
@@ -143,8 +150,6 @@ namespace EFMExperimentsLibrary
             args.sourceDataNames[3] = "Bnorm";
             graphXYPlot1.dataNamesUpdate(null, args);
         }
-        private double[,] plotValues;
-        private int plotValIndex = 0;
         private void Hallprobe_SaveData(object sender, InstrumentDatasetEventArgs e)
         {
             double[,] dat = e.dataSet.getLatestData();
@@ -198,14 +203,6 @@ namespace EFMExperimentsLibrary
         {
             if (!pauseDataSave)
             {
-                if (plotValIndex >= plotValues.GetLength(0))
-                {
-                    plotValIndex = 0;
-                }
-                for (int i = 0; i < plotValues.GetLength(1); i++)
-                {
-                    plotValues[plotValIndex, i] = meanVals[i];
-                }
                 ReadingsUpdateEventArgs evt = new ReadingsUpdateEventArgs();
 
                 double[,] dat = new double[4, 2];
@@ -216,9 +213,6 @@ namespace EFMExperimentsLibrary
                 }
                 evt.readings = dat;
                 graphXYPlot1.readingsUpdate(null, evt);
-
-                plotValIndex++;
-
 
 
                 nMeasurements++;
@@ -249,7 +243,7 @@ namespace EFMExperimentsLibrary
 
         private void nudMaxPlotPts_ValueChanged(object sender, EventArgs e)
         {
-
+            applyMaxPlotPoints();
         }
     }
 

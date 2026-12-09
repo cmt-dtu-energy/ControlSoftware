@@ -23,6 +23,31 @@ namespace EFMExperimentsLibrary
         private delegate void UpdateSeries(double [,] readings);
 
         private string plotName;
+
+        //maximum no. of points kept per series (the oldest are removed); 0 means no limit
+        private int maxPoints = 0;
+        public int MaxPoints
+        {
+            get { return maxPoints; }
+            set
+            {
+                maxPoints = Math.Max(0, value);
+                foreach (Series s in chrtPlot.Series)
+                    trimSeries(s);
+            }
+        }
+
+        private void trimSeries(Series s)
+        {
+            int excess = s.Points.Count - maxPoints;
+            if (maxPoints <= 0 || excess <= 0)
+                return;
+            s.Points.SuspendUpdates();
+            for (int i = 0; i < excess; i++)
+                s.Points.RemoveAt(0);
+            s.Points.ResumeUpdates();
+        }
+
         public GraphXYPlot()
         {
             InitializeComponent();
@@ -164,6 +189,7 @@ namespace EFMExperimentsLibrary
                         if (!double.IsNaN(readings[i, 1]) && readings[i, 1] > -1e10 && readings[i, 1] < 1e10)
                         {
                             chrtPlot.Series[(int)(graphDat.Rows[i][seriesNumberIndex])].Points.AddXY(readings[i, 0], readings[i, 1]);
+                            trimSeries(chrtPlot.Series[(int)(graphDat.Rows[i][seriesNumberIndex])]);
                             String curName = chrtPlot.Series[(int)(graphDat.Rows[i][seriesNumberIndex])].Name;
                             String newName = (String)graphDat.Rows[i][seriesNameIndex];
 
