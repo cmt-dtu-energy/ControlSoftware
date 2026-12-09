@@ -290,7 +290,7 @@
             this.txtMHMFileFolder.Name = "txtMHMFileFolder";
             this.txtMHMFileFolder.Size = new System.Drawing.Size(301, 22);
             this.txtMHMFileFolder.TabIndex = 24;
-            this.txtMHMFileFolder.Text = "c:/users/kaki/";
+            this.txtMHMFileFolder.Text = "c:/users/enrgk-seebprobe/";
             this.txtMHMFileFolder.TextChanged += new System.EventHandler(this.txtMHMFileFolder_TextChanged);
             // 
             // label8

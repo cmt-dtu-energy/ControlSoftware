@@ -199,6 +199,12 @@ namespace EFMExperimentsLibrary
             initValues();
         }
 
+        private void cmdReset_Click(object sender, EventArgs e)
+        {
+            foreach (Series s in chrtPlot.Series)
+                s.Points.Clear();
+        }
+
         private void numYMax_ValueChanged(object sender, EventArgs e)
         {
             chrtPlot.ChartAreas[0].AxisY.Maximum = (double)numYMax.Value;

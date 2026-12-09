@@ -10,13 +10,19 @@ namespace EFMExperimentsLibrary
     {
         private MHMHallprobe probe;
 
+        public HallprobeSettings settings {set; get;}
+
+        private bool keepData = true;
+
         public HallProbeInstrument( string file) : base()
         {
             probe = new MHMHallprobe(file);
+            settings = new HallprobeSettings();
         }
         public override void initializeInstrument()
         {
             base.initializeInstrument();
+            
         }
         
         protected override void initializeAsync()
@@ -31,7 +37,7 @@ namespace EFMExperimentsLibrary
         protected override InstrumentDataset getInstrumentData()
         {
            
-            return probe.updateReading();
+            return probe.updateReading(keepData);
             
 
         }
@@ -42,7 +48,12 @@ namespace EFMExperimentsLibrary
         protected override void updateSettings()
         {
             base.updateSettings();
-          
+            if (settings.settingsChanged)
+            {
+                keepData = settings.storeData;
+
+                settings.settingsChanged = false;
+            }
         }
 
 
@@ -101,6 +112,23 @@ namespace EFMExperimentsLibrary
             base.instrumentFinished();
            
             OnInstrumentFinished(new EventArgs());
+        }
+    }
+
+    public class HallprobeSettings : InstrumentSettings
+    {
+        //if set to false the data collected from the  MHM application is not passed on to further processing
+        //this is used when the stage is moving and data should not be collected.
+        public bool storeData { get; private set; }
+
+        public HallprobeSettings() : base()
+        {
+            storeData = true;
+        }
+        public void setStoreData( bool v )
+        {
+            storeData = v;
+            settingsChanged = true;
         }
     }
 }

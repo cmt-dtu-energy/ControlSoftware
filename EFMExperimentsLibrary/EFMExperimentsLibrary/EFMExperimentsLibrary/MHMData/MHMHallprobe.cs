@@ -23,9 +23,9 @@ namespace EFMExperimentsLibrary
         public MHMHallprobe(string file)
         {
             filePath = file;
-            updateReading();
+            updateReading(true);
         }
-        public MHMDataSet updateReading()
+        public MHMDataSet updateReading(bool saveData)
         {
             //get the newest file
             string[] files = Directory.GetFiles(filePath, "*.csv");
@@ -44,71 +44,59 @@ namespace EFMExperimentsLibrary
                 prevLineCount = 0;
                 data = new MHMDataSet();
             }
-
+            //copy the file as it is currently open
             
+            File.Copy(currentFilename, "tmp.csv",true);
+            
+            //get all the lines read into an array
+            string[] lines = File.ReadAllLines("tmp.csv");
             //check if the no. of lines has increased since the last time
-            int lineCount = 0;
+            int lineCount = lines.Length;
             
-            using (FileStream stream = File.Open(currentFilename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            {
-                using (StreamReader reader = new StreamReader(stream))
-                {
-                    string line = null;
-                    while ( ( line = reader.ReadLine()) != null )
-                    {
-                        lineCount++;
-                    }
-                }
-            }
-
             if (lineCount > prevLineCount)
-            {
-                    
+            {                    
                 data.startAddingData();
-                int curLine = 0;
-                try
+                
+                for ( int i=prevLineCount; i < lines.Length; i++ )
                 {
-                    using (FileStream stream = File.Open(currentFilename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    string line = lines[i];
+                    //check of the header has been found (the file is not new if the header is already here)
+                    if (prevLineCount == 0)
                     {
-                        using (StreamReader reader = new StreamReader(stream))
+                        //find the header
+                        if (String.Equals("DATA", line))
                         {
-                            string line;
-                            while ((line = reader.ReadLine()) != null)
+                            i++;
+                            line = lines[i];                            
+                            string[] pieces = line.Split(';');
+                            header = pieces;
+                            prevLineCount = i;
+                        }
+
+                    }
+                    else
+                    {
+                        //add new data lines to the buffer                                    
+                        if (i > prevLineCount)
+                        {
+                            if (saveData)
                             {
-                                //check of the header has been found (the file is not new if the header is already here)
-                                if (prevLineCount == 0)
+                                string[] pieces = line.Split(';');
+                                try
                                 {
-                                    //find the header
-                                    if (String.Equals("DATA", line))
-                                    {
-                                        line = reader.ReadLine();
-                                        curLine++;
-                                        string[] pieces = line.Split(';');
-                                        header = pieces;
-                                        prevLineCount = curLine;
-                                    }            
+                                    data.addDataPoint(Convert.ToDouble(pieces[4]), Convert.ToDouble(pieces[5]), Convert.ToDouble(pieces[6]), Convert.ToInt32(pieces[0]), Convert.ToInt32(pieces[1]), Convert.ToInt32(pieces[2]), Convert.ToInt32(pieces[3]), Convert.ToDouble(pieces[7]));
+                                }
+                                catch (Exception e )
+                                {
                                     
                                 }
-                                else
-                                {
-                                    //add new data lines to the buffer                                    
-                                    if (curLine > prevLineCount)
-                                    {
-                                        string[] pieces = line.Split(';');
-                                        data.addDataPoint(Convert.ToDouble(pieces[4]), Convert.ToDouble(pieces[5]), Convert.ToDouble(pieces[6]) , Convert.ToInt32(pieces[0]), Convert.ToInt32(pieces[1]), Convert.ToInt32(pieces[2]), Convert.ToInt32(pieces[3]), Convert.ToDouble(pieces[7]));
-                                    }
-                                }
-                                curLine++;
                             }
                         }
-                    }
+                    }                    
                 }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e.Message);
-                }
-                Console.WriteLine(curLine - prevLineCount);
-                prevLineCount = curLine;
+                 
+                Console.WriteLine(lines.Length-1 - prevLineCount);
+                prevLineCount = lines.Length-1;
                 
                 return data.stopAddingData();
             }

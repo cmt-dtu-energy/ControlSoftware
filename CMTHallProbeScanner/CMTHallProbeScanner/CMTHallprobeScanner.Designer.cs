@@ -51,6 +51,7 @@
             this.hallprobeControl1.Name = "hallprobeControl1";
             this.hallprobeControl1.Size = new System.Drawing.Size(739, 648);
             this.hallprobeControl1.TabIndex = 1;
+            this.hallprobeControl1.Load += new System.EventHandler(this.hallprobeControl1_Load);
             // 
             // xyzStagev21
             // 

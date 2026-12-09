@@ -29,9 +29,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea2 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend2 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.chrtPlot = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.cmbSeries = new System.Windows.Forms.ComboBox();
             this.lblSeries = new System.Windows.Forms.Label();
@@ -39,6 +39,7 @@
             this.numYMax = new System.Windows.Forms.NumericUpDown();
             this.numYMin = new System.Windows.Forms.NumericUpDown();
             this.lblPlotName = new System.Windows.Forms.Label();
+            this.cmdReset = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.chrtPlot)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numYMax)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numYMin)).BeginInit();
@@ -47,17 +48,17 @@
             // chrtPlot
             // 
             this.chrtPlot.BackColor = System.Drawing.Color.Transparent;
-            chartArea1.Name = "ChartArea1";
-            this.chrtPlot.ChartAreas.Add(chartArea1);
-            legend1.Name = "Legend1";
-            this.chrtPlot.Legends.Add(legend1);
+            chartArea2.Name = "ChartArea1";
+            this.chrtPlot.ChartAreas.Add(chartArea2);
+            legend2.Name = "Legend1";
+            this.chrtPlot.Legends.Add(legend2);
             this.chrtPlot.Location = new System.Drawing.Point(70, 5);
             this.chrtPlot.Margin = new System.Windows.Forms.Padding(2);
             this.chrtPlot.Name = "chrtPlot";
-            series1.ChartArea = "ChartArea1";
-            series1.Legend = "Legend1";
-            series1.Name = "Series1";
-            this.chrtPlot.Series.Add(series1);
+            series2.ChartArea = "ChartArea1";
+            series2.Legend = "Legend1";
+            series2.Name = "Series1";
+            this.chrtPlot.Series.Add(series2);
             this.chrtPlot.Size = new System.Drawing.Size(462, 257);
             this.chrtPlot.TabIndex = 0;
             this.chrtPlot.Text = "chart1";
@@ -148,11 +149,22 @@
             this.lblPlotName.TabIndex = 8;
             this.lblPlotName.Text = "Plot";
             // 
+            // cmdReset
+            // 
+            this.cmdReset.Location = new System.Drawing.Point(228, 264);
+            this.cmdReset.Name = "cmdReset";
+            this.cmdReset.Size = new System.Drawing.Size(75, 23);
+            this.cmdReset.TabIndex = 9;
+            this.cmdReset.Text = "Reset plots";
+            this.cmdReset.UseVisualStyleBackColor = true;
+            this.cmdReset.Click += new System.EventHandler(this.cmdReset_Click);
+            // 
             // GraphXYPlot
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.Controls.Add(this.cmdReset);
             this.Controls.Add(this.lblPlotName);
             this.Controls.Add(this.numYMin);
             this.Controls.Add(this.numYMax);
@@ -180,5 +192,6 @@
         private System.Windows.Forms.NumericUpDown numYMax;
         private System.Windows.Forms.NumericUpDown numYMin;
         private System.Windows.Forms.Label lblPlotName;
+        private System.Windows.Forms.Button cmdReset;
     }
 }

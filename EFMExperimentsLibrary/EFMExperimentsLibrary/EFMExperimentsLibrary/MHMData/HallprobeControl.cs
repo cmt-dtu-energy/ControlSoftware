@@ -82,7 +82,24 @@ namespace EFMExperimentsLibrary
         {
             setDatafile(txtMHMFileFolder.Text);
         }
+        private bool pauseDataSave = false;
+        /**
+         * Called when the stage is moving (pause the logging) or has stopped (restart logging)
+         * */
+        public void xyzPauseSaving( object sender, XYZEventArgs evt )
+        {
+            pauseDataSave = true;
+            hallprobe.settings.setStoreData(false);
+            
+            
+        }
 
+        public void xyzResumeSaving( object sender, XYZEventArgs evt )
+        {
+            pauseDataSave = false;
+            hallprobe.settings.setStoreData(true);
+        }
+        
         /**
          * Called when the xyz stage is at a new point
          * */
@@ -158,60 +175,66 @@ namespace EFMExperimentsLibrary
         private string timeUnits = "ms";
         private void updateGUIAsync( double[] meanVals, double[] stdevVals )
         {
-            txtBx.Text = meanVals[(int)HallprobeDataArrayIndices.Bx].ToString();
-            txtBy.Text = meanVals[(int)HallprobeDataArrayIndices.By].ToString();
-            txtBz.Text = meanVals[(int)HallprobeDataArrayIndices.Bz].ToString();
-            txtBnorm.Text = meanVals[(int)HallprobeDataArrayIndices.Bnorm].ToString();
-            txtT.Text = meanVals[(int)HallprobeDataArrayIndices.temperature].ToString();
-            txtTime.Text = (meanVals[(int)HallprobeDataArrayIndices.time]).ToString();
+            if (!pauseDataSave)
+            {
+                txtBx.Text = meanVals[(int)HallprobeDataArrayIndices.Bx].ToString();
+                txtBy.Text = meanVals[(int)HallprobeDataArrayIndices.By].ToString();
+                txtBz.Text = meanVals[(int)HallprobeDataArrayIndices.Bz].ToString();
+                txtBnorm.Text = meanVals[(int)HallprobeDataArrayIndices.Bnorm].ToString();
+                txtT.Text = meanVals[(int)HallprobeDataArrayIndices.temperature].ToString();
+                txtTime.Text = (meanVals[(int)HallprobeDataArrayIndices.time]).ToString();
 
-            txtBxPM.Text = stdevVals[(int)HallprobeDataArrayIndices.Bx].ToString();
-            txtByPM.Text = stdevVals[(int)HallprobeDataArrayIndices.By].ToString();
-            txtBzPM.Text = stdevVals[(int)HallprobeDataArrayIndices.Bz].ToString();
-            txtBnormPM.Text = stdevVals[(int)HallprobeDataArrayIndices.Bnorm].ToString();
-            txtTPM.Text = stdevVals[(int)HallprobeDataArrayIndices.temperature].ToString();
+                txtBxPM.Text = stdevVals[(int)HallprobeDataArrayIndices.Bx].ToString();
+                txtByPM.Text = stdevVals[(int)HallprobeDataArrayIndices.By].ToString();
+                txtBzPM.Text = stdevVals[(int)HallprobeDataArrayIndices.Bz].ToString();
+                txtBnormPM.Text = stdevVals[(int)HallprobeDataArrayIndices.Bnorm].ToString();
+                txtTPM.Text = stdevVals[(int)HallprobeDataArrayIndices.temperature].ToString();
 
-
+            }
+            
         }
 
         private void saveData( double [,] rawData, double[] meanVals, double[] stdevVals )
         {
-
-            if (plotValIndex >= plotValues.GetLength(0))
+            if (!pauseDataSave)
             {
-                plotValIndex = 0;
-            }
-            for ( int i = 0; i < plotValues.GetLength(1); i++ )
-            {
-                plotValues[plotValIndex, i] = meanVals[i];             
-            }
-            ReadingsUpdateEventArgs evt = new ReadingsUpdateEventArgs();
-
-            double[,] dat = new double[4, 2];
-            for ( int i = 0; i< 4; i++ )
-            {
-                dat[i, 0] = meanVals[5];
-                dat[i, 1] = meanVals[i];
-            }
-            evt.readings = dat;
-            graphXYPlot1.readingsUpdate(null, evt);
-
-            plotValIndex++;
-
-
-
-            nMeasurements++;
-            nudCurrentMeasurement.Value = (decimal)nMeasurements;
-            datasaverRaw.writeRaw(rawData);
-            datasaverProcessed.writeProcessed(meanVals, stdevVals);
-            if ( nMeasurements >= (int)nudNMea.Value )
-            {
-                //fire the event that the no. of data points has been reached
-                if (measurementsCompleted != null )
+                if (plotValIndex >= plotValues.GetLength(0))
                 {
-                    measurementsCompleted(this, null);
+                    plotValIndex = 0;
+                }
+                for (int i = 0; i < plotValues.GetLength(1); i++)
+                {
+                    plotValues[plotValIndex, i] = meanVals[i];
+                }
+                ReadingsUpdateEventArgs evt = new ReadingsUpdateEventArgs();
+
+                double[,] dat = new double[4, 2];
+                for (int i = 0; i < 4; i++)
+                {
+                    dat[i, 0] = meanVals[5];
+                    dat[i, 1] = meanVals[i];
+                }
+                evt.readings = dat;
+                graphXYPlot1.readingsUpdate(null, evt);
+
+                plotValIndex++;
+
+
+
+                nMeasurements++;
+                nudCurrentMeasurement.Value = (decimal)nMeasurements;
+                datasaverRaw.writeRaw(rawData);
+                datasaverProcessed.writeProcessed(meanVals, stdevVals);
+                if (nMeasurements >= (int)nudNMea.Value)
+                {
+                    //fire the event that the no. of data points has been reached
+                    if (measurementsCompleted != null)
+                    {
+                        measurementsCompleted(this, null);
+                    }
                 }
             }
+            
         }
 
         public string getMHMDataFolder()
@@ -229,4 +252,6 @@ namespace EFMExperimentsLibrary
 
         }
     }
+
+    
 }

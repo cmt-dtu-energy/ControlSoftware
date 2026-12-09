@@ -19,11 +19,18 @@ namespace CMTHallProbeScanner
             outputFileControl1.OutputFilenameChanged += hallprobeControl1.OutputFilenameChanged;
             outputFileControl1.loadSettings();
             xyzStagev21.xyzPointReached += hallprobeControl1.xyzPointReached;
+            xyzStagev21.xyzPauseSaving += hallprobeControl1.xyzPauseSaving;
+            xyzStagev21.xyzResumeSaving += hallprobeControl1.xyzResumeSaving;
             hallprobeControl1.measurementsCompleted += xyzStagev21.measurementsCompleted;
             
         }
 
         private void xyzStagev21_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void hallprobeControl1_Load(object sender, EventArgs e)
         {
 
         }

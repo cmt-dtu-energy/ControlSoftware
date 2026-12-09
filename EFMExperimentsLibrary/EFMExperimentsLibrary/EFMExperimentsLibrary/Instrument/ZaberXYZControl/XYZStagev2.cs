@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Zaber.Serial.Core;
+using System.Threading;
 namespace EFMExperimentsLibrary
 {
     public partial class XYZStagev2 : UserControl
@@ -17,6 +18,8 @@ namespace EFMExperimentsLibrary
         private const double micronPerMicroStep = 0.09921875;
 
         public EventHandler<XYZEventArgs> xyzPointReached;
+        public EventHandler<XYZEventArgs> xyzPauseSaving;
+        public EventHandler<XYZEventArgs> xyzResumeSaving;
 
         public XYZStagev2()
         {
@@ -224,6 +227,7 @@ namespace EFMExperimentsLibrary
             {
                 axis.MoveAbsolute(pos);
                 axis.PollUntilIdle();
+                
             }
         }
 
@@ -274,6 +278,7 @@ namespace EFMExperimentsLibrary
                
                axis.MoveRelative(dist);
                axis.PollUntilIdle();
+                
             }
 
         }
@@ -299,8 +304,16 @@ namespace EFMExperimentsLibrary
         {
             //clean up any previous on-going scan
             scanning = false;
+            //pause the data saver while moving the probe
+            XYZEventArgs evt = new XYZEventArgs();
+            evt.pauseDataSave = true;
+            if (xyzPauseSaving != null)                            
+                xyzPauseSaving(this, evt);
+            
             //goto the start point
             gotoStart();
+            evt.pauseDataSave = false;
+            
 
             //calculate the scanning points
             int ntot = nx * ny * nz;
@@ -328,11 +341,15 @@ namespace EFMExperimentsLibrary
             stdBgColor = cmdStartScan.BackColor;
             cmdStartScan.BackColor = Color.LawnGreen;
             //send the event that a point has been reached and that data should be collected
-            if ( xyzPointReached != null )
+            if ( xyzPointReached != null && xyzResumeSaving != null )
             {
-                XYZEventArgs evt = new XYZEventArgs(getCurrentPoint());
+                evt = new XYZEventArgs(getCurrentPoint());
+                evt.pauseDataSave = false;
                 xyzPointReached(this, evt);
+                xyzResumeSaving(this, evt);
+
             }
+
         }
 
         public void measurementsCompleted( object sender, EventArgs args )
@@ -346,12 +363,18 @@ namespace EFMExperimentsLibrary
                     txtSetXPos.Text = Convert.ToString(scanPoints[scanIndex, 0]);
                     txtSetYPos.Text = Convert.ToString(scanPoints[scanIndex, 1]);
                     txtSetZPos.Text = Convert.ToString(scanPoints[scanIndex, 2]);
+                    XYZEventArgs evt = new XYZEventArgs();
+                    evt.pauseDataSave = true;
+                    if (xyzPauseSaving != null)
+                        xyzPauseSaving(this, evt);
                     gotoPoint();
                     scanIndex++;
-                    if (xyzPointReached != null)
+                    if (xyzPointReached != null && xyzResumeSaving != null )
                     {
-                        XYZEventArgs evt = new XYZEventArgs(getCurrentPoint());
+                        evt = new XYZEventArgs(getCurrentPoint());
+                        evt.pauseDataSave = false;
                         xyzPointReached(this, evt);
+                        xyzResumeSaving(this, evt);
                     }
                 }
                 else
@@ -375,9 +398,14 @@ namespace EFMExperimentsLibrary
     public class XYZEventArgs : EventArgs
     {
         public P3D curPoint;
+        public bool pauseDataSave = false;
         public XYZEventArgs( P3D p )
         {
             curPoint = p;
+        }
+        public XYZEventArgs()
+        {
+
         }
     }
 
